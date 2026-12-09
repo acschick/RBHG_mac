@@ -19,19 +19,19 @@
 		<dict>
 			<key>cdhash</key>
 			<data>
-			gV87eq6V8PlLgbkJ6vUcvIk8pp8=
+			jhopByS7DyuI/8S2PgG+hcuKYAU=
 			</data>
 			<key>requirement</key>
-			<string>cdhash H"815f3b7aae95f0f94b81b909eaf51cbc893ca69f"</string>
+			<string>cdhash H"8e1a290724bb0f2b88ffc4b63e01be85cb8a6005"</string>
 		</dict>
 		<key>Helpers/RBHG-x86_64.app</key>
 		<dict>
 			<key>cdhash</key>
 			<data>
-			8hHAoDQU8xjuVzhf0Rs1pHllE6k=
+			kZ6a1AIxNqRtOMsXBbpUppxWNB8=
 			</data>
 			<key>requirement</key>
-			<string>cdhash H"f211c0a03414f318ee57385fd11b35a4796513a9"</string>
+			<string>cdhash H"919e9ad4023136a46d38cb1705ba54a69c56341f"</string>
 		</dict>
 		<key>Resources/GUI_RUNNING.md</key>
 		<dict>

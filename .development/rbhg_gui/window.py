@@ -506,7 +506,7 @@ class Window(W.QMainWindow):
         self.plots = {}
         self.curves = {}
         for index, key in enumerate(("mass", "theta", "q2", "phi_jt", "p1", "x", "energy")):
-            plot = self.graphics.addPlot(row=index // 3, col=index % 3, colspan=3 if key == "energy" else 1)
+            plot = self.graphics.addPlot(row=index // 3, col=1 if key == "energy" else index % 3)
             plot.showGrid(x=True, y=True, alpha=0.12)
             plot.getAxis("left").setWidth(54)
             if key == "theta":

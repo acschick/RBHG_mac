@@ -103,3 +103,51 @@ def run(destination):
 
     QtCore.QTimer.singleShot(100, start)
     return app.exec()
+
+
+def check_ui(destination):
+    """Check the packaged configuration and About dialog without a physics run."""
+    destination = Path(destination).resolve()
+    destination.mkdir(parents=True, exist_ok=True)
+    app = QtWidgets.QApplication([])
+    app.setQuitOnLastWindowClosed(False)
+    apply_appearance(app)
+    settings = QtCore.QSettings(str(destination / "ui-check.ini"), QtCore.QSettings.Format.IniFormat)
+    settings.clear()
+    window = Window(settings)
+    result = {"passed": False}
+    try:
+        assert window.fields["INTERNAL_RADIATION"].currentData() == "mo_tsai"
+        assert window.fields["ENERGY_FRACTION_X_MIN"].value() == 0
+        assert window.fields["ENERGY_FRACTION_X_MAX"].value() == 1
+        for experiment in ("CPP", "GlueX", "CPP"):
+            window.fields["EXPERIMENT"].setCurrentText(experiment)
+            form = window.kinematics_forms[experiment]
+            theta = window.fields[experiment.upper() + "_LEPTON_THETA_MIN"].parentWidget()
+            assert form.getWidgetPosition(window.x_block)[0] == form.getWidgetPosition(theta)[0] + 1
+            for value in ("0", "90"):
+                item = window.fields["POL_DEG"].model().item(window.fields["POL_DEG"].findData(value))
+                assert item.font().strikeOut() == (experiment == "CPP")
+                assert item.isEnabled() == (experiment != "CPP")
+        window.show()
+        app.processEvents()
+        window.grab().save(str(destination / "configuration.png"))
+        def inspect_about():
+            dialog = app.activeModalWidget()
+            browser = dialog.findChild(QtWidgets.QTextBrowser) if dialog else None
+            text = browser.toPlainText() if browser else ""
+            result["about_grouped_vectors"] = all(columns in text for columns in ("2, 3, 4, 5", "6, 7, 8, 9", "10, 11, 12, 13"))
+            if dialog:
+                dialog.grab().save(str(destination / "about.png"))
+                dialog.accept()
+        QtCore.QTimer.singleShot(100, inspect_about)
+        window.show_about()
+        assert result.get("about_grouped_vectors")
+        assert window.thread is None
+        result.update(passed=True, radiation_default="Mo and Tsai", x_default=[0, 1])
+    except Exception as error:
+        result["error"] = repr(error)
+    finally:
+        window.close()
+    (destination / "ui-check.json").write_text(json.dumps(result, indent=2) + "\n")
+    return 0 if result["passed"] else 1

@@ -52,6 +52,39 @@ class KinematicsRadiationTest(unittest.TestCase):
             self.assertIs(low.parentWidget(), high.parentWidget())
             self.assertTrue(self.window.kinematics.isAncestorOf(low))
 
+    def test_first_launch_defaults_and_remembered_user_choices(self):
+        self.assertEqual(self.window.fields['INTERNAL_RADIATION'].currentData(), 'mo_tsai')
+        config = self.window.read_config()
+        self.assertEqual((config['ENERGY_FRACTION_X_MIN'], config['ENERGY_FRACTION_X_MAX']), (0, 1))
+        self.window.fields['ENERGY_FRACTION_X_MAX'].setValue(.6)
+        self.window.fields['INTERNAL_RADIATION'].setCurrentIndex(0)
+        settings = self.window.settings
+        self.window.close()
+        self.window = Window(settings)
+        self.assertEqual(self.window.fields['ENERGY_FRACTION_X_MAX'].value(), .6)
+        self.assertEqual(self.window.fields['INTERNAL_RADIATION'].currentData(), 'off')
+
+    def test_x_range_follows_theta_without_losing_edits_between_experiments(self):
+        self.window.fields['ENERGY_FRACTION_X_MAX'].setValue(.83)
+        for experiment in ('CPP', 'GlueX', 'CPP'):
+            self.window.fields['EXPERIMENT'].setCurrentText(experiment)
+            form = self.window.kinematics_forms[experiment]
+            theta = self.window.fields[experiment.upper()+'_LEPTON_THETA_MIN'].parentWidget()
+            theta_row = form.getWidgetPosition(theta)[0]
+            self.assertEqual(form.getWidgetPosition(self.window.x_block)[0], theta_row+1)
+            self.assertEqual(self.window.read_config()['ENERGY_FRACTION_X_MAX'], .83)
+
+    def test_bundled_spectrum_changes_with_polarization(self):
+        from rbhg_gui.locations import select_spectrum
+        picker = self.window.fields['POL_DEG']
+        picker.setCurrentText('0')
+        zero = select_spectrum(self.window.read_config())[0]
+        picker.setCurrentText('90')
+        ninety = select_spectrum(self.window.read_config())[0]
+        self.assertNotEqual(zero, ninety)
+        self.assertIn('0deg', zero.name)
+        self.assertIn('90deg', ninety.name)
+
     def test_radiation_round_trips_old_presets_and_new_modes(self):
         picker = self.window.fields['INTERNAL_RADIATION']
         for mode, radiation, bakmaev in [('off', False, False), ('mo_tsai', True, False), ('bakmaev', True, True)]:

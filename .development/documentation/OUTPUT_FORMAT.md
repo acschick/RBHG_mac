@@ -4,15 +4,14 @@
 without a header**, for every radiation setting. Energies are in GeV and momenta
 in GeV/c, with the incident photon along laboratory +z (c = 1).
 
-| Columns | Quantity |
+| Columns | Four-momentum / quantity |
 | --- | --- |
 | 1 | Incident photon energy Eγ |
-| 2 | Output lepton 1 energy E₁ |
-| 3–5 | Output lepton 1 momentum px, py, pz |
-| 6 | Output lepton 2 energy E₂ |
-| 7–9 | Output lepton 2 momentum px, py, pz |
-| 10 | Recoil target energy, including rest mass |
-| 11–13 | Recoil target momentum px, py, pz |
+| 2, 3, 4, 5 | Lepton 1: (p_E1, p_x1, p_y1, p_z1) |
+| 6, 7, 8, 9 | Lepton 2: (p_E2, p_x2, p_y2, p_z2) |
+| 10, 11, 12, 13 | Recoil target: (p_E,target, p_x,target, p_y,target, p_z,target) |
+
+Energy components include particle rest masses.
 
 The farm's `epem` / `mupmum` conversion assigns lepton 1 to the positive lepton
 and lepton 2 to the negative lepton. ASCII events contain no particle-ID/charge

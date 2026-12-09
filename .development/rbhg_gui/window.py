@@ -192,6 +192,11 @@ class Window(W.QMainWindow):
         self.kinematics.setCurrentIndex(1 if experiment == "CPP" else 0)
         if self._loading:
             return
+        form = self.kinematics_forms[experiment]
+        if self.x_block.parentWidget() != form.parentWidget():
+            self.x_block.parentWidget().layout().takeRow(self.x_block)
+            form.addRow(self.x_block)
+            self.x_block.show()
         old = self.fields["RUN_PERIOD"].currentData()
         if old and remember:
             self._periods[self._current_experiment] = old
@@ -200,12 +205,18 @@ class Window(W.QMainWindow):
         polarization = self.fields["POL_DEG"]
         allowed = ("45", "135", "AMO") if experiment == "CPP" else ("0", "90", "45", "135", "AMO")
         for i in range(polarization.count()):
-            polarization.model().item(i).setEnabled(polarization.itemData(i) in allowed)
+            item = polarization.model().item(i)
+            available = polarization.itemData(i) in allowed
+            item.setEnabled(available)
+            font = item.font(); font.setStrikeOut(not available); item.setFont(font)
+            item.setForeground(QtGui.QBrush(QtGui.QColor("#192c42" if available else "#995966")))
+            item.setToolTip("" if available else "Unavailable for CPP")
+        self.cpp_polarization_note.setVisible(experiment == "CPP")
         chosen = self._polarizations[experiment]
         if chosen not in allowed: chosen = "45"
         with QtCore.QSignalBlocker(polarization):
             self.set_widget_value(polarization, chosen)
-        self.target_note.setText("Target: ²⁰⁸Pb (Z = 82). CPP automatically selects the lead target mass and charge-form-factor parameters." if experiment == "CPP" else "Target: proton (Z = 1). GlueX automatically selects the hydrogen target and charge-form-factor parameters.")
+        self.target_note.setText("Target: ²⁰⁸Pb (Z = 82)" if experiment == "CPP" else "Target: proton (Z = 1)")
         picker = self.fields["RUN_PERIOD"]
         block = QtCore.QSignalBlocker(picker)
         picker.clear()

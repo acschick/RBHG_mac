@@ -6,15 +6,13 @@ There is no header, event ID or particle-ID column. The format is identical with
 internal radiation on or off. Energies are in GeV and momenta in GeV/c (c = 1).
 The incident photon travels along +z in the laboratory frame.</p>
 <table border="1" cellspacing="0" cellpadding="6">
-<tr><th>Column</th><th>Quantity</th></tr>
+<tr><th>Columns</th><th>Four-momentum / quantity</th></tr>
 <tr><td>1</td><td>Eγ: incident photon energy</td></tr>
-<tr><td>2</td><td>E₁: output lepton 1 energy</td></tr>
-<tr><td>3, 4, 5</td><td>p₁x, p₁y, p₁z: output lepton 1 momentum</td></tr>
-<tr><td>6</td><td>E₂: output lepton 2 energy</td></tr>
-<tr><td>7, 8, 9</td><td>p₂x, p₂y, p₂z: output lepton 2 momentum</td></tr>
-<tr><td>10</td><td>Etarget: recoiling target energy, including its rest mass</td></tr>
-<tr><td>11, 12, 13</td><td>ptarget,x, ptarget,y, ptarget,z: recoil momentum</td></tr>
+<tr><td>2, 3, 4, 5</td><td>Lepton 1: (p<sub>E1</sub>, p<sub>x1</sub>, p<sub>y1</sub>, p<sub>z1</sub>)</td></tr>
+<tr><td>6, 7, 8, 9</td><td>Lepton 2: (p<sub>E2</sub>, p<sub>x2</sub>, p<sub>y2</sub>, p<sub>z2</sub>)</td></tr>
+<tr><td>10, 11, 12, 13</td><td>Recoil target: (p<sub>E,target</sub>, p<sub>x,target</sub>, p<sub>y,target</sub>, p<sub>z,target</sub>)</td></tr>
 </table>
+<p>Energy components include particle rest masses.</p>
 <p>The farm's epem / mupmum conversion convention assigns lepton 1 to ℓ⁺ and
 lepton 2 to ℓ⁻. The ASCII records themselves have no charge tags.</p>
 <h3>Internal radiation and missing photons</h3>
@@ -31,10 +29,7 @@ the exported positive lepton's energy fraction. The live x plot is the output
 E₁/Eγ after swapping and radiation. Theta limits apply to both leptons; the
 current radiation routine changes their energies but preserves their directions.</p>
 <h3>Experiment and target</h3>
-<p>GlueX selects hydrogen (proton, Z = 1). CPP selects ²⁰⁸Pb (Z = 82), including
-its target mass and nuclear/atomic charge-form-factor parameters. The nuclear
-form-factor selector still controls whether the nuclear factor is evaluated or
-set to one. CPP polarization choices are 45°, 135° and AMO.</p>
+<p>GlueX selects hydrogen (proton, Z = 1). CPP selects ²⁰⁸Pb (Z = 82). FF1/FFN remains a separate user choice. CPP polarization choices are 45°, 135° and AMO.</p>
 <h3>Radiation models</h3>
 <p><b>Off:</b> no internal radiation.
 <b>Mo and Tsai:</b> the existing light-target approximation, disabled for muons

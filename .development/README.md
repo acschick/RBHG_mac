@@ -24,3 +24,5 @@ archived environment’s installation prefix.
 The GUI injects a NAMELIST adapter into generated copies, preserving the original
 editable Fortran interface for the farm. Tests cover source adaptation, linked
 settings, observables, concurrent workers and verified ASCII merging.
+
+For configuration-only packaged checks, use `"path/to/RBHG Local.app/Contents/MacOS/RBHG Local" --check-ui /private/tmp/rbhg-ui-check`. This verifies defaults, experiment switching and the About dialog without generating events, and saves screenshots and a JSON result.

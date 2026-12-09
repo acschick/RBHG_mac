@@ -90,7 +90,9 @@ the radiation controls. The file stays headerless with 13 columns for all modes;
 radiation-photon momenta are not exported. See
 [output and radiation reference](.development/documentation/OUTPUT_FORMAT.md).
 
-Kinematics contains paired theta and sampled-x ranges. CPP uses the lead target
+Kinematics places the sampled-x range directly below theta. First-launch
+defaults are Mo and Tsai radiation and sampled x from 0 to 1; later launches
+remember your settings. CPP uses the lead target
 and offers only 45°, 135° and AMO polarization. Internal radiation is selected
 as Off, Mo and Tsai, or Bakmaev (development). Bakmaev requires an explicitly
 implementing source and cannot silently run the shipped Mo and Tsai model.

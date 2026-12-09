@@ -77,6 +77,10 @@ def build_window(window):
 
     form = group("Run", columns[0])
     fields(form, ("STUDY_NAME", "OUTPUT_DIR", "NEVENTS_TOTAL", "LEPTON", "POL_DEG"))
+    w.cpp_polarization_note = w.note("CPP: 0° and 90° are unavailable.")
+    w.cpp_polarization_note.setStyleSheet("font-size: 11px; color: #995966;")
+    w.cpp_polarization_note.hide()
+    form.addRow(w.cpp_polarization_note)
     w.worker_count = SpinBox()
     w.worker_count.setRange(1, os.cpu_count() or 1)
     w.worker_count.setValue(min(4, max(1, (os.cpu_count() or 1) - 1)))
@@ -107,7 +111,7 @@ def build_window(window):
     w.custom_browse.clicked.connect(w.choose_custom_spectrum)
     custom_layout.addWidget(w.custom_spectrum, 1); custom_layout.addWidget(w.custom_browse)
     form.addRow("Custom spectrum", custom)
-    form.addRow(w.note("Experimental spectra use the selected season. One custom spectrum is used for the selected experiment."))
+    form.addRow(w.note("Experimental spectra follow the selected season and polarization."))
 
     kinematics_form = group("Kinematics", columns[2])
     fields(kinematics_form, ("EXPERIMENT",))
@@ -133,10 +137,9 @@ def build_window(window):
         form.addRow(row)
         return row
 
-    w.x_range = range_row(kinematics_form, "ENERGY_FRACTION_X_MIN", "ENERGY_FRACTION_X_MAX", "x<sub>sample</sub>")
-    kinematics_form.addRow(w.note("Sampled x = E₁/Eγ before randomizing lepton indices. This is not a cut on the exported positive lepton; see About."))
     w.kinematics = W.QStackedWidget()
     w.kinematics.setSizePolicy(W.QSizePolicy.Policy.Preferred, W.QSizePolicy.Policy.Maximum)
+    w.kinematics_forms = {}
     for exp in ("GLUEX", "CPP"):
         box = W.QGroupBox("GlueX kinematics" if exp == "GLUEX" else "CPP kinematics")
         form = W.QFormLayout(box)
@@ -145,8 +148,15 @@ def build_window(window):
         form.setContentsMargins(14, 20, 14, 14)
         form.setVerticalSpacing(10)
         fields(form, [key for key in core.DEFAULTS if key.startswith(exp + "_") and "LEPTON_THETA" not in key])
-        range_row(form, f"{exp}_LEPTON_THETA_MIN", f"{exp}_LEPTON_THETA_MAX", "θ<sub>ℓ±</sub>", "(deg)")
+        range_row(form, f"{exp}_LEPTON_THETA_MIN", f"{exp}_LEPTON_THETA_MAX", "θ<sub>±</sub>", "(deg)")
+        w.kinematics_forms["GlueX" if exp == "GLUEX" else "CPP"] = form
         w.kinematics.addWidget(box)
+    w.x_block = W.QWidget()
+    x_form = W.QFormLayout(w.x_block)
+    x_form.setContentsMargins(0, 0, 0, 0)
+    w.x_range = range_row(x_form, "ENERGY_FRACTION_X_MIN", "ENERGY_FRACTION_X_MAX", "x<sub>sample</sub>")
+    x_form.addRow(w.note("Sampled x = E₁/Eγ before randomizing lepton indices."))
+    w.kinematics_forms["GlueX"].addRow(w.x_block)
     kinematics_form.addRow(w.kinematics)
     form = group("Generator", columns[2])
     fields(form, ("FORTRAN_TEMPLATE",))

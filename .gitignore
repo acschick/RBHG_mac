@@ -1,0 +1,19 @@
+# Local output and editor files
+.DS_Store
+Results/
+output/
+.venv/
+__pycache__/
+*.pyc
+*.log
+*~
+
+.development/build/
+.development/dist/
+.development/archive/
+.development/.venv*/
+
+# Packaged runtime files must be tracked, including .so/.exe files that a parent
+# framework .gitignore might otherwise exclude. Do not edit the app contents.
+!RBHG Local.app/
+!RBHG Local.app/**

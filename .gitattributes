@@ -1,0 +1,2 @@
+# Preserve signed bundle bytes on every checkout.
+"RBHG Local.app/**" -text

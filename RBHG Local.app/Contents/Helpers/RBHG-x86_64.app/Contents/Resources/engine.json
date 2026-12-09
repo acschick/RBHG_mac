@@ -1,0 +1,18 @@
+{
+  "template": "lepton_v113.f",
+  "template_sha256": "f472a3ca5355086a9966e6293791b1d1c88fa0387f23d69948eb28b49cee536c",
+  "interface_version": 1,
+  "ascii_columns": 13,
+  "adapter_sha256": "bf9af59a878b99dd145457132cc310a166317f5b988427a6f972616940ff66bf",
+  "command": [
+    "/Users/andrew/Documents/swif2-generator-framework/build/intel-env/bin/x86_64-apple-darwin13.4.0-gfortran",
+    "-std=legacy",
+    "-ffixed-line-length-none",
+    "-fd-lines-as-code",
+    "-mmacosx-version-min=15.0",
+    "local_engine.f",
+    "-o",
+    "rbhg-engine"
+  ],
+  "architecture": "x86_64"
+}

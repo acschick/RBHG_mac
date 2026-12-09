@@ -1,0 +1,27 @@
+RBHG Local bundles the following third-party software for its desktop interface:
+
+Python: Python Software Foundation License.
+https://docs.python.org/3/license.html
+
+Qt for Python / PySide6 / Shiboken and Qt: LGPLv3 / GPLv3 / commercial licensing.
+This application uses the dynamically linked LGPL distribution. Qt libraries
+remain separate files in the application bundle. Corresponding Qt and PySide
+sources and license texts are available from the Qt project's release archives:
+https://download.qt.io/official_releases/pyside/
+https://download.qt.io/official_releases/qt/
+https://www.qt.io/licensing/open-source-lgpl-obligations
+
+PyQtGraph: MIT license.
+https://github.com/pyqtgraph/pyqtgraph/blob/master/LICENSE.txt
+
+NumPy: BSD license and third-party notices included in its distribution.
+https://numpy.org/doc/stable/license.html
+
+GNU Fortran runtime libraries: GPLv3 with the GCC Runtime Library Exception.
+https://www.gnu.org/licenses/gcc-exception-3.1.html
+
+PyInstaller bootloader: GPLv2 or later with an exception permitting distribution
+of bundled applications under their own licenses.
+https://pyinstaller.org/en/stable/license.html
+
+This notice does not change the licensing of the underlying RBHG generator.

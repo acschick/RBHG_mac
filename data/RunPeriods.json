@@ -1,0 +1,76 @@
+{
+  "1801": {
+    "experiment": "GlueX-I",
+    "Polarizations": {
+      "0DEG": {
+        "cobrems_distribution": "data/Cobrems distributions/cbrem_42559_0deg_rcdb.dat"
+      },
+      "90DEG": {
+        "cobrems_distribution": "data/Cobrems distributions/cbrem_41541_90deg_rcdb.dat"
+      },
+      "135DEG": {
+        "cobrems_distribution": "data/Cobrems distributions/cbrem_41172_135deg_rcdb.dat"
+      },
+      "45DEG": {
+        "cobrems_distribution": "data/Cobrems distributions/cbrem_41425_45deg_rcdb.dat"
+      },
+      "AMO": {
+        "cobrems_distribution": "data/Cobrems distributions/cbrem_42554_AMO_rcdb.dat"
+      }
+    }
+  },
+  "1808": {
+    "experiment": "GlueX-I",
+    "Polarizations": {
+      "0DEG": {
+        "cobrems_distribution": "data/Cobrems distributions/cbrem_51038_0deg_rcdb.dat"
+      },
+      "90DEG": {
+        "cobrems_distribution": "data/Cobrems distributions/cbrem_50699_90deg_rcdb.dat"
+      },
+      "135DEG": {
+        "cobrems_distribution": "data/Cobrems distributions/cbrem_51233_135deg_rcdb.dat"
+      },
+      "45DEG": {
+        "cobrems_distribution": "data/Cobrems distributions/cbrem_51056_45deg_rcdb.dat"
+      },
+      "AMO": {
+        "cobrems_distribution": "data/Cobrems distributions/cbrem_51029_AMO_rcdb.dat"
+      }
+    }
+  },
+  "2205": {
+    "experiment": "CPP/NPP",
+    "Polarizations": {
+      "135DEG": {
+        "cobrems_distribution": "data/Cobrems distributions/cbrem_101582_135deg_rcdb.dat"
+      },
+      "45DEG": {
+        "cobrems_distribution": "data/Cobrems distributions/cbrem_101586_45deg_rcdb.dat"
+      },
+      "AMO": {
+        "cobrems_distribution": "data/Cobrems distributions/cbrem_101615_AMO_rcdb.dat"
+      }
+    }
+  },
+  "1701": {
+    "experiment": "GlueX-I",
+    "Polarizations": {
+      "0DEG": {
+        "cobrems_distribution": "data/Cobrems distributions/cbrem_30327_0deg_rcdb.dat"
+      },
+      "90DEG": {
+        "cobrems_distribution": "data/Cobrems distributions/cbrem_30891_90deg_rcdb.dat"
+      },
+      "135DEG": {
+        "cobrems_distribution": "data/Cobrems distributions/cbrem_30480_135deg_rcdb.dat"
+      },
+      "45DEG": {
+        "cobrems_distribution": "data/Cobrems distributions/cbrem_30484_45deg_rcdb.dat"
+      },
+      "AMO": {
+        "cobrems_distribution": "data/Cobrems distributions/cbrem_30888_AMO_rcdb.dat"
+      }
+    }
+  }
+}

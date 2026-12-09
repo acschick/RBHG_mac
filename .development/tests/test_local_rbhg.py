@@ -49,7 +49,7 @@ class ConfigTests(unittest.TestCase):
     def test_unsafe_or_unphysical_settings_are_rejected(self):
         for updates in ({"STUDY_NAME": "../old"}, {"NEVENTS_PERFILE": 0},
                         {"ENERGY_FRACTION_X_MIN": 1.0}, {"GLUEX_PHOTON_ENERGY_MAX": 12.0},
-                        {"SEED": -1}, {"HYPGEOM_RADIATION": True}):
+                        {"SEED": -1}, {"HYPGEOM_RADIATION": True, "INTERNAL_RADIATION": False}):
             with self.subTest(updates=updates):
                 with self.assertRaises(ValueError):
                     RBHG.validate(dict(RBHG.DEFAULTS, **updates))

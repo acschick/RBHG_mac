@@ -49,10 +49,13 @@ class RulesTest(unittest.TestCase):
         self.assertEqual([picker.itemText(i) for i in range(2)], ["e⁺e⁻", "µ⁺µ⁻"])
         picker.setCurrentIndex(picker.findData("mu"))
         radiation = self.window.fields["INTERNAL_RADIATION"]
-        self.assertFalse(radiation.isChecked()); self.assertFalse(radiation.isEnabled())
+        self.assertEqual(radiation.currentData(), "off")
+        self.assertTrue(radiation.isEnabled())
+        self.assertFalse(radiation.model().item(radiation.findData("mo_tsai")).isEnabled())
         self.assertFalse(self.window.read_config()["INTERNAL_RADIATION"])
         picker.setCurrentIndex(picker.findData("ee"))
-        self.assertTrue(radiation.isEnabled()); self.assertTrue(radiation.isChecked())
+        self.assertTrue(radiation.isEnabled())
+        self.assertEqual(radiation.currentData(), "mo_tsai")
 
     def test_one_custom_path_and_worker_derived_split(self):
         self.assertNotIn("NEVENTS_PERFILE", self.window.fields)

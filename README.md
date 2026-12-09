@@ -84,3 +84,13 @@ definitions. Missing/mismatched bins cause a merge error and preserve worker
 files. Disabled tables are omitted; unfamiliar future table formats are retained
 in worker folders and reported in the log. `run.json` records input checksums,
 seeds, counts and final sums before worker files are removed.
+
+**About / output format** in the app documents every `vectors.txt` column and
+the radiation controls. The file stays headerless with 13 columns for all modes;
+radiation-photon momenta are not exported. See
+[output and radiation reference](.development/documentation/OUTPUT_FORMAT.md).
+
+Kinematics contains paired theta and sampled-x ranges. CPP uses the lead target
+and offers only 45°, 135° and AMO polarization. Internal radiation is selected
+as Off, Mo and Tsai, or Bakmaev (development). Bakmaev requires an explicitly
+implementing source and cannot silently run the shipped Mo and Tsai model.

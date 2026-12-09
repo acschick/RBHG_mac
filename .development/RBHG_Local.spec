@@ -23,7 +23,7 @@ exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="RBHG Local",
 coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="RBHG Local")
 app = BUNDLE(coll, name="RBHG Local.app", icon=str(assets / "RBHG.icns"),
              bundle_identifier="org.rbhg.local", info_plist={
-                 "CFBundleShortVersionString": "1.3.2", "CFBundleVersion": "8",
+                 "CFBundleShortVersionString": "1.4.0", "CFBundleVersion": "9",
                  "NSHighResolutionCapable": True, "LSMinimumSystemVersion": "15.0",
                  "NSHumanReadableCopyright": "RBHG local physics generator",
              })

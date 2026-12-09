@@ -33,7 +33,7 @@ FIELD_NAMES = {
 }
 PERIODS = {"GlueX": [("Spring 2017", "1701"), ("Spring 2018", "1801"), ("Fall 2018", "1808")],
            "CPP": [("Summer 2022 (CPP)", "2205")]}
-OPTIONS = {"EXPERIMENT": ["GlueX", "CPP"], "LEPTON": [("e⁺e⁻", "ee"), ("µ⁺µ⁻", "mu")],
+OPTIONS = {"INTERNAL_RADIATION": [("Off", "off"), ("Mo and Tsai", "mo_tsai"), ("Bakmaev (development)", "bakmaev")], "EXPERIMENT": ["GlueX", "CPP"], "LEPTON": [("e⁺e⁻", "ee"), ("µ⁺µ⁻", "mu")],
            "FORM_FACTOR": ["FFN", "FF1"], "RUN_PERIOD": PERIODS["GlueX"] + PERIODS["CPP"],
            "BH_XSCTN_FORMULATION": ["Berlin", "Heitler", "Bakmaev"], "POL_DEG": ["0", "90", "45", "135", "AMO"]}
 STYLE = """
@@ -153,6 +153,8 @@ class Window(W.QMainWindow):
         self._loading = True
         self._updating_rules = False
         self._forced_values = {}
+        self._polarizations = {"GlueX": "0", "CPP": "45"}
+        self._muon_radiation_choice = None
         self._periods = {"GlueX": "1808", "CPP": "2205"}
         self._current_experiment = "GlueX"
         self.config = core.DEFAULTS.copy()
@@ -161,7 +163,7 @@ class Window(W.QMainWindow):
         self.fields["EXPERIMENT"].currentTextChanged.connect(self.select_experiment)
         for key in ("LEPTON", "POL_DEG", "BH_XSCTN_FORMULATION"):
             self.fields[key].currentIndexChanged.connect(self.update_rules)
-        self.fields["INTERNAL_RADIATION"].toggled.connect(self.update_rules)
+        self.fields["INTERNAL_RADIATION"].currentIndexChanged.connect(self.update_rules)
         self.spectrum_mode.currentIndexChanged.connect(self.update_rules)
         saved = self.settings.value("preset", "")
         if saved:
@@ -193,7 +195,17 @@ class Window(W.QMainWindow):
         old = self.fields["RUN_PERIOD"].currentData()
         if old and remember:
             self._periods[self._current_experiment] = old
+            self._polarizations[self._current_experiment] = self.fields["POL_DEG"].currentData()
         self._current_experiment = experiment
+        polarization = self.fields["POL_DEG"]
+        allowed = ("45", "135", "AMO") if experiment == "CPP" else ("0", "90", "45", "135", "AMO")
+        for i in range(polarization.count()):
+            polarization.model().item(i).setEnabled(polarization.itemData(i) in allowed)
+        chosen = self._polarizations[experiment]
+        if chosen not in allowed: chosen = "45"
+        with QtCore.QSignalBlocker(polarization):
+            self.set_widget_value(polarization, chosen)
+        self.target_note.setText("Target: ²⁰⁸Pb (Z = 82). CPP automatically selects the lead target mass and charge-form-factor parameters." if experiment == "CPP" else "Target: proton (Z = 1). GlueX automatically selects the hydrogen target and charge-form-factor parameters.")
         picker = self.fields["RUN_PERIOD"]
         block = QtCore.QSignalBlocker(picker)
         picker.clear()
@@ -258,8 +270,16 @@ class Window(W.QMainWindow):
             muon = self.widget_value(self.fields["LEPTON"]) == "mu"
             constrain("BH_XSCTN_FORMULATION", amo, "Heitler", "AMO requires the unpolarized Heitler formulation.")
             constrain("PHOTON_SPECTRUM", amo, "inverse", "AMO uses the 1/E photon spectrum.")
-            constrain("INTERNAL_RADIATION", muon, False, "The current generator explicitly disables internal radiation for muons.")
-            radiation = self.fields["INTERNAL_RADIATION"].isChecked()
+            radiation_picker = self.fields["INTERNAL_RADIATION"]
+            radiation_picker.model().item(radiation_picker.findData("mo_tsai")).setEnabled(not muon)
+            if muon and radiation_picker.currentData() == "mo_tsai":
+                self._muon_radiation_choice = "mo_tsai"
+                with QtCore.QSignalBlocker(radiation_picker): self.set_widget_value(radiation_picker, "off")
+            elif not muon and self._muon_radiation_choice:
+                if radiation_picker.currentData() == "off":
+                    with QtCore.QSignalBlocker(radiation_picker): self.set_widget_value(radiation_picker, self._muon_radiation_choice)
+                self._muon_radiation_choice = None
+            radiation = radiation_picker.currentData() != "off"
             constrain("SINGLE_RADIATION", not radiation, False, "Requires internal radiation to be enabled.")
             heitler = self.widget_value(self.fields["BH_XSCTN_FORMULATION"]) == "Heitler"
             constrain("HIST_PHI_OF_JT", heitler, False, "The Fortran φ(J_T) table is implemented only for Berlin/Bakmaev. The live GUI plot uses Berlin geometry for Heitler.")
@@ -274,7 +294,8 @@ class Window(W.QMainWindow):
             self.custom_spectrum.setEnabled(mode == "custom")
             self.custom_browse.setEnabled(mode == "custom")
             if amo: messages.append("AMO forces Heitler and a 1/E spectrum.")
-            if muon: messages.append("Muon selection disables internal radiation in this generator.")
+            if muon: messages.append("The current Mo and Tsai implementation is disabled for muons.")
+            self.update_radiation_note()
             if not radiation: messages.append("Single-lepton radiation is unavailable while internal radiation is off.")
             self.rules_note.setText(" ".join(messages) or "Amber controls are enforced by another selection; hover for the reason.")
         finally:
@@ -285,7 +306,31 @@ class Window(W.QMainWindow):
         if path:
             self.custom_spectrum.setText(path)
 
+    def update_radiation_note(self):
+        mode = self.fields["INTERNAL_RADIATION"].currentData()
+        if mode == "bakmaev":
+            from .radiation import supports_bakmaev
+            available = supports_bakmaev(self.fields["FORTRAN_TEMPLATE"].text())
+            self.radiation_note.setText("Bakmaev: selected source declares its implementation. This is a development model; validate the physics." if available else "Bakmaev is not implemented in this source. Run requires an implementing Fortran version; see About / output format.")
+        elif mode == "mo_tsai":
+            self.radiation_note.setText("Mo and Tsai: current light-target approximation. For CPP’s heavy lead target, Bakmaev remains to be developed.")
+        else:
+            self.radiation_note.setText("Internal radiation is off. Output still has the same 13 columns.")
+
+    def show_about(self):
+        from .output_format import ABOUT_HTML
+        dialog = W.QDialog(self)
+        dialog.setWindowTitle("About RBHG / output format")
+        dialog.resize(840, 720)
+        layout = W.QVBoxLayout(dialog)
+        browser = W.QTextBrowser(); browser.setHtml(ABOUT_HTML)
+        layout.addWidget(browser)
+        buttons = W.QDialogButtonBox(W.QDialogButtonBox.StandardButton.Close)
+        buttons.rejected.connect(dialog.reject); layout.addWidget(buttons)
+        dialog.exec()
+
     def source_changed(self, text):
+        self.update_radiation_note()
         bundled = is_bundled_template(text)
         self.version_label.setText("Built-in reference" if text == BUILTIN_SOURCE else Path(text).name)
         self.source_status.setText("Matches the bundled executable; no compiler required." if bundled else
@@ -297,6 +342,8 @@ class Window(W.QMainWindow):
                 self.source_status.setText("Built-in reference executable. Select a file version to edit or check its source.")
                 return
             _, template, _ = runtime_source(self.read_config()["FORTRAN_TEMPLATE"])
+            from .radiation import validate_radiation_source
+            validate_radiation_source(self.read_config())
             self.source_status.setText(f"{template.name}: settings and 13-column ASCII interfaces recognized. Compilation is checked when Run starts.")
         except (OSError, ValueError) as error:
             self.source_status.setText(f"Incompatible source: {error}")
@@ -308,7 +355,7 @@ class Window(W.QMainWindow):
         label.setStyleSheet("font-size: 11px;")
         return label
 
-    def add_field(self, tab, key, form=None):
+    def add_field(self, tab, key, form=None, standalone=False):
         default = core.DEFAULTS[key]
         if key in OPTIONS:
             widget = ComboBox()
@@ -328,6 +375,8 @@ class Window(W.QMainWindow):
         else:
             widget = W.QLineEdit()
         self.fields[key] = widget
+        if standalone:
+            return widget
         label = FIELD_NAMES.get(key, key.replace("GLUEX_", "").replace("CPP_", "").replace("HIST_", "Histogram: ").replace("_", " ").capitalize())
         if "THETA" in key:
             label += " (deg)"
@@ -358,14 +407,17 @@ class Window(W.QMainWindow):
     def read_config(self):
         config = self.config.copy()
         for key, widget in self.fields.items():
-            config[key] = self.widget_value(widget)
+            if key != "INTERNAL_RADIATION":
+                config[key] = self.widget_value(widget)
         mode = self.spectrum_mode.currentData()
         config["COBREMS_DISTRIBUTION"] = mode != "inverse"
         custom = self.custom_spectrum.text().strip() if mode == "custom" else ""
         config["COBREMS_FILE_GLUEX"] = config["COBREMS_FILE_CPP"] = custom
         config["NEVENTS_PERFILE"] = max(1, (config["NEVENTS_TOTAL"] + self.worker_count.value() - 1) // self.worker_count.value())
         config["ASCII_VECTOR_OUTPUT"] = True
-        config["HYPGEOM_RADIATION"] = False
+        radiation_mode = self.fields["INTERNAL_RADIATION"].currentData()
+        config["INTERNAL_RADIATION"] = radiation_mode != "off"
+        config["HYPGEOM_RADIATION"] = radiation_mode == "bakmaev"
         config["FORTRAN_TEMPLATE"] = config["FORTRAN_TEMPLATE"] or core.DEFAULTS["FORTRAN_TEMPLATE"]
         config["OUTPUT_DIR"] = str(Path(config["OUTPUT_DIR"]).expanduser())
         return config
@@ -373,16 +425,21 @@ class Window(W.QMainWindow):
     def apply_config(self, config):
         self._loading = True
         self._forced_values.clear()
+        self._muon_radiation_choice = None
         self.config = dict(core.DEFAULTS, **config)
         period = str(self.config["RUN_PERIOD"])
         period = "1701" if period == "2017" else period
         experiment = self.config["EXPERIMENT"]
+        self._polarizations[experiment] = self.config["POL_DEG"]
         self._periods[experiment] = period or ("2205" if experiment == "CPP" else "1808")
         output = Path(self.config["OUTPUT_DIR"]).expanduser()
         if not output.is_absolute():
             self.config["OUTPUT_DIR"] = str(Path.home() / "Documents" / output)
         for key, widget in self.fields.items():
-            self.set_widget_value(widget, self.config[key])
+            value = self.config[key]
+            if key == "INTERNAL_RADIATION":
+                value = "off" if not value else ("bakmaev" if self.config["HYPGEOM_RADIATION"] else "mo_tsai")
+            self.set_widget_value(widget, value)
         custom = self.config.get("COBREMS_FILE_GLUEX") or self.config.get("COBREMS_FILE_CPP") or ""
         self.custom_spectrum.setText(custom)
         mode = "inverse" if not self.config["COBREMS_DISTRIBUTION"] else ("custom" if custom else "bundled")

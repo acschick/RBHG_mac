@@ -20,6 +20,9 @@ def build_window(window):
     header.addStretch()
     w.version_label = W.QLabel("Bundled v113", objectName="muted")
     header.addWidget(w.version_label)
+    about = W.QPushButton("About / output format")
+    about.clicked.connect(w.show_about)
+    header.addWidget(about)
     outer.addLayout(header)
     w.pages = W.QStackedWidget()
     outer.addWidget(w.pages, 1)
@@ -86,8 +89,9 @@ def build_window(window):
             fields(form, (key,))
 
     form = group("Physics", columns[1])
-    fields(form, ("FORM_FACTOR", "BH_XSCTN_FORMULATION", "INTERNAL_RADIATION", "SINGLE_RADIATION",
-                  "ENERGY_FRACTION_X_MIN", "ENERGY_FRACTION_X_MAX"))
+    fields(form, ("FORM_FACTOR", "BH_XSCTN_FORMULATION", "INTERNAL_RADIATION", "SINGLE_RADIATION"))
+    w.radiation_note = w.note("")
+    form.addRow(w.radiation_note)
     w.rules_note = w.note("")
     form.addRow(w.rules_note)
     form = group("Photon spectrum", columns[1])
@@ -107,6 +111,30 @@ def build_window(window):
 
     kinematics_form = group("Kinematics", columns[2])
     fields(kinematics_form, ("EXPERIMENT",))
+    w.target_note = w.note("")
+    kinematics_form.addRow(w.target_note)
+
+    def range_row(form, low, high, expression, unit=""):
+        row = W.QWidget(); line = W.QHBoxLayout(row)
+        line.setContentsMargins(0, 0, 0, 0); line.setSpacing(5)
+        minimum = w.add_field(None, low, standalone=True)
+        maximum = w.add_field(None, high, standalone=True)
+        minimum.setMinimumWidth(68); maximum.setMinimumWidth(68)
+        minimum.setRange(0, 180 if unit else 1)
+        maximum.setRange(0, 180 if unit else 1)
+        minimum.setAccessibleName("Minimum " + ("theta" if unit else "sampled x"))
+        maximum.setAccessibleName("Maximum " + ("theta" if unit else "sampled x"))
+        line.addWidget(minimum, 1)
+        label = W.QLabel(f"{unit} &lt; {expression} &lt;")
+        label.setTextFormat(QtCore.Qt.TextFormat.RichText)
+        line.addWidget(label)
+        line.addWidget(maximum, 1)
+        if unit: line.addWidget(W.QLabel(unit))
+        form.addRow(row)
+        return row
+
+    w.x_range = range_row(kinematics_form, "ENERGY_FRACTION_X_MIN", "ENERGY_FRACTION_X_MAX", "x<sub>sample</sub>")
+    kinematics_form.addRow(w.note("Sampled x = E₁/Eγ before randomizing lepton indices. This is not a cut on the exported positive lepton; see About."))
     w.kinematics = W.QStackedWidget()
     w.kinematics.setSizePolicy(W.QSizePolicy.Policy.Preferred, W.QSizePolicy.Policy.Maximum)
     for exp in ("GLUEX", "CPP"):
@@ -116,7 +144,8 @@ def build_window(window):
         form.setFieldGrowthPolicy(W.QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
         form.setContentsMargins(14, 20, 14, 14)
         form.setVerticalSpacing(10)
-        fields(form, [key for key in core.DEFAULTS if key.startswith(exp + "_")])
+        fields(form, [key for key in core.DEFAULTS if key.startswith(exp + "_") and "LEPTON_THETA" not in key])
+        range_row(form, f"{exp}_LEPTON_THETA_MIN", f"{exp}_LEPTON_THETA_MAX", "θ<sub>ℓ±</sub>", "(deg)")
         w.kinematics.addWidget(box)
     kinematics_form.addRow(w.kinematics)
     form = group("Generator", columns[2])

@@ -50,7 +50,7 @@ several minutes. Choosing more workers repeats the scans in parallel. Small
 runs may spend most of their time initializing. Using fewer, larger files
 avoids repeating initialization unnecessarily.
 
-The generator disables internal radiation for muons. AMO selects Heitler and a
+The shipped Mo and Tsai radiation implementation is disabled for muons. AMO selects Heitler and a
 1/E spectrum. Forced choices are highlighted and locked until the controlling
 choice changes. A single custom spectrum populates both experiment inputs.
 The experiment selector above the kinematics shows only that experiment’s limits.
@@ -271,3 +271,5 @@ definitions. Missing/mismatched bins cause a merge error and preserve worker
 files. Disabled tables are omitted; unfamiliar future table formats are retained
 in worker folders and reported in the log. `run.json` records input checksums,
 seeds, counts and final sums before worker files are removed.
+
+See [OUTPUT_FORMAT.md](OUTPUT_FORMAT.md) for the 13 event columns, sampled-x semantics and the opt-in interface for a future Bakmaev radiation source.

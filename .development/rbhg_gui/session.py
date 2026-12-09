@@ -35,6 +35,8 @@ class RunSession:
     def __init__(self, config, workers, mass_max=1.0, bins=100, update=None, log=None):
         self.config = config.copy()
         core.validate(self.config)
+        from .radiation import validate_radiation_source
+        validate_radiation_source(self.config)
         if not self.config["ASCII_VECTOR_OUTPUT"]:
             raise ValueError("Live monitoring requires ASCII_VECTOR_OUTPUT True")
         self.custom_source = not is_bundled_template(self.config["FORTRAN_TEMPLATE"])
@@ -128,7 +130,7 @@ class RunSession:
             self.save()
             self.log(f"Results: {self.directory}\n{len(self.jobs)} files, up to {self.workers} simultaneous workers.")
             self.log("Every worker performs its own cross-section initialization before generating events.")
-            if self.config["LEPTON"] == "mu":
+            if self.config["LEPTON"] == "mu" and not self.config["HYPGEOM_RADIATION"]:
                 self.log("The generator disables internal radiation for muons.")
             spectrum_text = "".join(" ".join(str(v) for v in row) + "\n" for row in spectrum[1]) if spectrum else ""
             pending = iter(self.jobs)

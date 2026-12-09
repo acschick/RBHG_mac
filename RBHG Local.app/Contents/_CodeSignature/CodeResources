@@ -6,7 +6,7 @@
 	<dict>
 		<key>Resources/GUI_RUNNING.md</key>
 		<data>
-		CLc39lobBMGfe/V08phCwiCC0c8=
+		P73mFltiwbjh3o7BKZVITZdR/8c=
 		</data>
 		<key>Resources/RBHG.icns</key>
 		<data>
@@ -19,25 +19,25 @@
 		<dict>
 			<key>cdhash</key>
 			<data>
-			6LzVXm94iVqmsqKwVvVB4ciikl8=
+			y2HXf1REZiTSGFytBsPYPHM+nn0=
 			</data>
 			<key>requirement</key>
-			<string>cdhash H"e8bcd55e6f78895aa6b2a2b056f541e1c8a2925f"</string>
+			<string>cdhash H"cb61d77f54446624d2185cad06c3d83c733e9e7d"</string>
 		</dict>
 		<key>Helpers/RBHG-x86_64.app</key>
 		<dict>
 			<key>cdhash</key>
 			<data>
-			zpMEfk1i//t6IVXUUJ2tH4n/52A=
+			I2gMAIqrXVvWCKcJ2yRRebxG11w=
 			</data>
 			<key>requirement</key>
-			<string>cdhash H"ce93047e4d62fffb7a2155d4509dad1f89ffe760"</string>
+			<string>cdhash H"23680c008aab5d5bd608a709db245179bc46d75c"</string>
 		</dict>
 		<key>Resources/GUI_RUNNING.md</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			aIigx80BvZ4woJ+Rd2VNEwdf7cs9/coOWTXwPdE59B8=
+			AxLL1feOf0TAsFdmFNldyit0zQ8dOrbXy2Hozx1gdy4=
 			</data>
 		</dict>
 		<key>Resources/RBHG.icns</key>

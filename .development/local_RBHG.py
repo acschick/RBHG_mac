@@ -123,8 +123,10 @@ def validate(config):
         raise ValueError("SEED must be 0 (automatic) or a positive 32-bit integer")
     if not 0 <= config["ENERGY_FRACTION_X_MIN"] < config["ENERGY_FRACTION_X_MAX"] <= 1:
         raise ValueError("Energy fractions must satisfy 0 <= MIN < MAX <= 1")
-    if config["HYPGEOM_RADIATION"]:
-        raise ValueError("HYPGEOM_RADIATION is reserved for a future implementation; use False")
+    if config["EXPERIMENT"] == "CPP" and config["POL_DEG"] not in ("45", "135", "AMO"):
+        raise ValueError("CPP polarization must be 45, 135 or AMO")
+    if config["HYPGEOM_RADIATION"] and not config["INTERNAL_RADIATION"]:
+        raise ValueError("Bakmaev radiation requires INTERNAL_RADIATION True")
     for exp in ("GLUEX", "CPP"):
         lo, hi, beam, edge, pol, theta_lo, theta_hi = (
             config[f"{exp}_{name}"] for name in
@@ -143,7 +145,7 @@ def validate(config):
     if config["POL_DEG"] == "AMO":
         config["BH_XSCTN_FORMULATION"] = "Heitler"
         config["COBREMS_DISTRIBUTION"] = False
-    if config["LEPTON"] == "mu":
+    if config["LEPTON"] == "mu" and not config["HYPGEOM_RADIATION"]:
         config["INTERNAL_RADIATION"] = False
         config["SINGLE_RADIATION"] = False
     if config["BH_XSCTN_FORMULATION"] == "Heitler":
@@ -268,7 +270,8 @@ def render_template(text, values):
     # One literal-token pass prevents inserted values from being substituted again.
     pattern = "|".join(re.escape(key) for key in sorted(values, key=len, reverse=True))
     result = re.sub(pattern, lambda match: values[match.group()], text)
-    remaining = sorted(set(re.findall(r"\bRBHG[A-Z_]+\b", result)))
+    validation_text = re.sub(r"(?im)^[c*!]\s*RBHG_LOCAL_(?:DECLARATIONS|SETTINGS|BAKMAEV_RADIATION)\s*$", "", result)
+    remaining = sorted(set(re.findall(r"\bRBHG[A-Z_]+\b", validation_text)))
     if remaining:
         raise ValueError("Unresolved Fortran settings: " + ", ".join(remaining))
     return result
@@ -321,6 +324,8 @@ def main(argv=None):
         config_path = args.config.expanduser().resolve()
         config = load_config(config_path)
         validate(config)
+        from rbhg_gui.radiation import validate_radiation_source
+        validate_radiation_source(config)
         compiler = find_compiler(config["FORTRAN_COMPILER"])
         from rbhg_gui.engine import resolve_template
         template = resolve_template(config["FORTRAN_TEMPLATE"])

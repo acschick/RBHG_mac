@@ -122,7 +122,7 @@ c       Local desktop adapter: settings are read before physical initialization.
            stop 4
         endif
         muon=.not.electron
-        if (muon) radiation=.false.
+        if (muon.and..not.hypgeom_radiation) radiation=.false.
 """
     rendered = rendered[:settings_anchor.end()] + "\n" + reader + rendered[settings_anchor.end():]
     return core.render_template(rendered, core.replacements(core.DEFAULTS)), template, original
@@ -147,7 +147,7 @@ def namelist(config):
     }.items():
         values[variable] = c[f"{c['EXPERIMENT'].upper()}_{key}"]
     # The original generator suppresses internal radiation for muons.
-    if c["LEPTON"] == "mu":
+    if c["LEPTON"] == "mu" and not c["HYPGEOM_RADIATION"]:
         values["radiation"] = False
     def literal(value):
         if isinstance(value, bool):
